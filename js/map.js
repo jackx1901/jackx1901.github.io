@@ -21,7 +21,7 @@ function style(world) {
       { id: 'osmland', type: 'background', minzoom: 6.5, layout: { visibility: 'none' }, paint: { 'background-color': land } },
       v('wood', 'fill', 'landcover', 5, { 'fill-color': P.wood, 'fill-opacity': .8 }, { filter: ['in', ['get', 'class'], ['literal', ['wood', 'grass']]] }),
       v('park', 'fill', 'park', 7, { 'fill-color': P.wood, 'fill-opacity': .5 }),
-      { id: 'tint', type: 'fill', source: 'world', paint: { 'fill-color': 'rgba(0,0,0,0)', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4, 1, 8, .28] } },
+      { id: 'tint', type: 'fill', source: 'world', paint: { 'fill-color': 'rgba(0,0,0,0)', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4, 1, 7, .4, 9.5, 0] } },
       v('water', 'fill', 'water', 5, { 'fill-color': sea }), v('river', 'line', 'waterway', 8, { 'line-color': sea, 'line-width': W(.6, 5) }),
       v('bld', 'fill', 'building', 14, { 'fill-color': P.bld }),
       v('rd', 'line', 'transportation', 11, { 'line-color': P.road, 'line-width': W(.4, 7) }, { filter: ['in', ['get', 'class'], ['literal', ['secondary', 'tertiary', 'minor']]] }),
