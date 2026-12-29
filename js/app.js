@@ -226,4 +226,11 @@ let day = today(); document.addEventListener('visibilitychange', () => { if (!do
 const wave = () => { const l = (i, c) => { let d = ''; for (let x = 0; x <= 200; x += 5) d += `${x ? 'L' : 'M'}${x} ${(i * 10 + Math.sin(x / 200 * Math.PI * 4 + i * .628) * 6).toFixed(1)}`; return `<path d="${d}" fill="none" stroke="${c}" stroke-width=".8"/>`; }; root.style.setProperty('--wave', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">${Array.from({ length: 22 }, (_, i) => l(i - 1, i % 2 ? '#8FA8DC' : '#E39BB4')).join('')}</svg>`)}")`); };
 
 await Promise.all([store.boot(), geo.loadPlaces()]); await store.gc(); inkMask(); wave(); applyPrefs(); render(); $('#boot')?.remove();
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').then(r => { const see = w => w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) toast(t('update'), t('reload'), () => { w.postMessage('go'); navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true }); }); }); see(r.installing); r.addEventListener('updatefound', () => see(r.installing)); document.addEventListener('visibilitychange', () => document.hidden || r.update().catch(() => { })); }).catch(() => { });
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').then(r => {
+  const sw = navigator.serviceWorker, had = !!sw.controller; let done = false;
+  const use = w => { sw.addEventListener('controllerchange', () => { if (!done) { done = true; location.reload(); } }); w.postMessage('go'); };
+  if (r.waiting && had) return use(r.waiting); // downloaded last time: apply it now, before anything is typed
+  const see = w => w && w.addEventListener('statechange', () => { if (w.state === 'installed' && had) toast(t('update'), t('reload'), () => use(w)); });
+  see(r.installing); r.addEventListener('updatefound', () => see(r.installing));
+  document.addEventListener('visibilitychange', () => document.hidden || r.update().catch(() => { }));
+}).catch(() => { });
